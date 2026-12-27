@@ -26,6 +26,6 @@ document.getElementById('unlock').onsubmit=e=>{
  if(data.user!==+role)throw Error();
  localStorage.removeItem('winter.ticket');localStorage.setItem(slot,ticket);
  window.tripData=data;
- const js=document.createElement('script');js.src='journal-v4.js';js.onerror=()=>status.textContent='加载失败，请刷新。';document.body.append(js);
+ const js=document.createElement('script');js.src='journal-v4.js?v=42';js.onerror=()=>status.textContent='加载失败，请刷新。';document.body.append(js);
  }catch{status.textContent='无法打开，请用完整邀请链接在系统浏览器中重试。'}
 })();

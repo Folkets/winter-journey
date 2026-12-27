@@ -22,7 +22,7 @@ function detail(id){focusId=id;let a=by(id),m=$('modal'),dest=({bond:'National T
 m.innerHTML=btn('×',"$('modal').close()",'close')+photo(a.photo)+'<div class="copy"><div class="kicker">'+a.category+' / '+a.area+'</div><h2>'+a.name+'</h2><div class="location">'+a.en+'</div><p>'+a.duration+'　·　步行'+a.walk+'　·　'+a.price+'</p><p>'+a.description+'</p><div class="notice">'+a.tip+'</div><p class="muted">'+a.verification+'。尚未确认预订。</p><div class="tools">'+'<button id="detailHeart" class="loved" onclick="like(\''+id+'\')">'+(liked(id)?'♥ 已收藏':'♡ 想去')+'</button>'+(id==='nyeflat'?'':link('地图搜索','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dest+', UK')))+(a.website?link('官网',a.website):'')+'</div><div class="tools"><select id="pick" aria-label="安排日期">'+D.days.map((d,i)=>'<option value="'+i+'" '+(i===day?'selected':'')+'>'+d.date+' '+d.title+'</option>').join('')+'</select>'+btn('加入行程',"addTo('"+id+"')",'dark')+'</div>'+panel(id)+'</div>';if(!m.open)m.showModal();m.scrollTop=0}
 function addTo(id){let i=+$('pick').value;if((id==='kew'&&i>4)||(['fireworks','nyehotel','nyeflat'].includes(id)&&i!==1))return alert('这个日期不在活动窗口内，请换一天。');let l=state.plans[i][2];if(!l.includes(id))l.push(id);day=i;save();$('modal').close();go(2)}
 function move(j,k){let a=state.plans[day][2];if(!k)a.splice(j,1);else if(a[j+k])[a[j],a[j+k]]=[a[j+k],a[j]];save();render()}
-function plan(){let d=D.days[day],r=state.plans[day];return head('Eleven days','每日行程','<div>'+btn('地图',"showMap('day')")+btn('全程','overview()')+'</div>')+'<div class="days">'+D.days.map((v,i)=>btn(v.date+'<small>'+v.weekday+'</small>','day='+i+';render()',day===i?'active':'')).join('')+'</div><div class="sheet"><div class="kicker">DAY '+(day+1)+'　/　'+d.area+'</div><h2>'+d.title+'</h2><p class="muted">'+d.backup+'</p><div class="two">'+['白天','晚上'].map((v,i)=>'<label>'+v+'<textarea rows="3" oninput="state.plans[day]['+i+']=this.value;save()">'+E(r[i])+'</textarea></label>').join('')+'</div><div class="between"><h3>已选活动</h3>'+btn('＋ 挑活动','resetFilters();go(1)')+'</div>'+(r[2].map((id,j)=>'<div class="line"><button class="plain grow" onclick="detail(\''+id+'\')">'+by(id).name+'</button>'+btn('↑','move('+j+',-1)')+btn('↓','move('+j+',1)')+btn('移除','move('+j+',0)')+'</div>').join('')||'<p class="muted">当天建议可以直接修改。选定的活动会在这里按顺序显示。</p>')+'</div>'+(d.activities.length?head('Ideas','当天备选')+cards(d.activities.map(by)):'')}
+function plan(){let d=D.days[day],r=state.plans[day];return head('Eleven days','每日行程','<div>'+btn('地图',"showMap('day')")+btn('全程','overview()')+'</div>')+'<div class="days">'+D.days.map((v,i)=>btn(v.date+'<small>'+v.weekday+'</small>','day='+i+';render()',day===i?'active':'')).join('')+'</div><div class="sheet"><div class="kicker">DAY '+(day+1)+'　/　'+d.area+'</div><h2>'+d.title+'</h2><p class="muted">'+d.backup+'</p><div class="two">'+['白天','晚上'].map((v,i)=>'<label>'+v+'<textarea maxlength="5000" rows="3" oninput="state.plans[day]['+i+']=this.value;save()">'+E(r[i])+'</textarea></label>').join('')+'</div><div class="between"><h3>已选活动</h3>'+btn('＋ 挑活动','resetFilters();go(1)')+'</div>'+(r[2].map((id,j)=>'<div class="line"><button class="plain grow" onclick="detail(\''+id+'\')">'+by(id).name+'</button>'+btn('↑','move('+j+',-1)')+btn('↓','move('+j+',1)')+btn('移除','move('+j+',0)')+'</div>').join('')||'<p class="muted">当天建议可以直接修改。选定的活动会在这里按顺序显示。</p>')+'</div>'+(d.activities.length?head('Ideas','当天备选')+cards(d.activities.map(by)):'')}
 function overview(){$('main').innerHTML=head('Itinerary','11 天一览')+D.days.map((d,i)=>'<button class="line wide" onclick="day='+i+';render();scrollTo(0,0)"><span class="date">'+d.date+'</span><span class="grow"><strong>'+d.title+'</strong>'+E(state.plans[i].slice(0,2).join('　'))+'<br><small>'+state.plans[i][2].map(id=>by(id).name).join(' → ')+'</small></span>›</button>').join('')}
 const levels=['暂时不去','都可以','感兴趣','一定想去'],letter=i=>i?'B':'A';
 let focusId='',scope='all',mapMode='city',mapDay=day,atlas,leaflet,installEvent,light=false;
@@ -53,7 +53,7 @@ function refreshPanel(id){
 function note(id,remove=false){
  const v=$('draft').value.trim();
  if(!remove&&!v)return toast('请先输入留言');
- const mine=state.notes[user];if(remove){delete mine[id];$('draft').value=''}else mine[id]=v.slice(0,120);
+ const mine=state.notes[user];if(!remove&&JSON.stringify({...mine,[id]:v}).length>11500)return toast('留言空间已满，请先精简几条留言');if(remove){delete mine[id];$('draft').value=''}else mine[id]=v.slice(0,120);
  save();refreshPanel(id);render();toast(remove?'已删除留言':'已记录留言')
 }
 function wishes(){
@@ -79,7 +79,7 @@ function route(arr){
 }
 function atlasPage(){
  let arr=places(),count=arr.filter(a=>coords[a.id]).length;
- return head('Atlas','旅行地图')+'<div class="tools">'+['伦敦市区','英国全览','我的收藏','共同心愿','按天查看'].map((n,i)=>{let m=['city','all','mine','both','day'][i];return btn(n,"mapMode='"+m+"';render()",mapMode===m?'dark':'')}).join('')+'</div>'+(mapMode==='day'?'<select aria-label="选择日期" onchange="mapDay=+this.value;render()">'+D.days.map((d,i)=>'<option value="'+i+'" '+(mapDay===i?'selected':'')+'>'+d.date+' · '+d.title+'</option>').join('')+'</select><div class="tools">'+btn('编辑这一天','day=mapDay;go(2)')+route(arr)+'</div>':'')+(count?'<div id="atlas"></div><p id="mapstatus" class="muted">正在加载地图…</p><small>图钉为约略位置，绿色为共同心愿。导航仅含有定位的项目，实际入口以场馆为准。</small>':'<p class="sheet">当前没有可定位的地点。先到探索页挑几个吧。</p>')+arr.map(a=>'<div class="line"><button class="plain grow locationTitle" onclick="detail(\''+a.id+'\')">'+a.name+'<small>'+a.area+' · '+a.walk+'</small></button>'+(coords[a.id]?btn('定位',"locate('"+a.id+"')"):'<small>地点待定</small>')+'</div>').join('')
+ return head('Atlas','旅行地图')+'<div class="tools">'+['伦敦市区','英国全览','我的收藏','共同心愿','按天查看'].map((n,i)=>{let m=['city','all','mine','both','day'][i];return btn(n,"mapMode='"+m+"';render()",mapMode===m?'dark':'')}).join('')+'</div>'+(mapMode==='day'?'<select aria-label="选择日期" onchange="mapDay=+this.value;render()">'+D.days.map((d,i)=>'<option value="'+i+'" '+(mapDay===i?'selected':'')+'>'+d.date+' · '+d.title+'</option>').join('')+'</select><div class="tools">'+btn('编辑这一天','day=mapDay;go(2)')+route(arr)+'</div>':'')+(count?'<div id="atlas"></div><p id="mapstatus" class="muted">正在加载地图…</p><small>数字代表附近地点数，点开可选择。绿色表示含共同心愿。位置仅供参考。导航仅含有定位的项目，实际入口以场馆为准。</small>':'<p class="sheet">当前没有可定位的地点。先到探索页挑几个吧。</p>')+arr.map(a=>'<div class="line"><button class="plain grow locationTitle" onclick="detail(\''+a.id+'\')">'+a.name+'<small>'+a.area+' · '+a.walk+'</small></button>'+(coords[a.id]?btn('定位',"locate('"+a.id+"')"):'<small>地点待定</small>')+'</div>').join('')
 }
 function locate(id){if(atlas)atlas.setView(coords[id],16);else return detail(id);$('atlas').scrollIntoView({block:'center'})}
 async function draw(){
@@ -94,7 +94,28 @@ async function draw(){
  atlas.fitBounds(pts.map(a=>coords[a.id]),{padding:[28,28],maxZoom:14});
  $('mapstatus').textContent=pts.length+' 个地点 · 点图钉查看详情';
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'origin',attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).on('tileerror',()=>{if(box.isConnected)$('mapstatus').textContent='部分地图未加载，请使用下方列表'}).addTo(atlas);
- pts.forEach((a,i)=>L.marker(coords[a.id],{title:a.name,icon:L.divIcon({html:String(i+1),className:'pin'+'<small class="choice">'+summary(a.id)+(state.notes.some(n=>n[a.id])?' · 有留言':'')+'</small>'+(both(a.id)?' joint':''),iconSize:[30,30]})}).addTo(atlas).bindTooltip(a.name).on('click',()=>detail(a.id)))
+ const layer=L.layerGroup().addTo(atlas),view=atlas;
+ function pins(){
+  layer.clearLayers();
+  const groups=[];
+  pts.forEach((a,i)=>{
+   const pos=view.latLngToLayerPoint(coords[a.id]);
+   let near=groups.find(g=>pos.distanceTo(g.pos)<42);
+   if(!near){near={pos,first:a,n:i+1,items:[]};groups.push(near)}
+   near.items.push(a)
+  });
+  for(const g of groups){
+   const {first,items,n}=g,multi=items.length>1,title=multi?items.length+' 个地点':first.name;
+   const marker=L.marker(coords[first.id],{title,icon:L.divIcon({html:multi?String(items.length):'●',className:'pin'+(multi?' cluster':'')+(items.some(a=>both(a.id))?' joint':''),iconSize:[32,32]})}).addTo(layer);
+   if(!multi){marker.bindTooltip(first.name).on('click',()=>detail(first.id));continue}
+   marker.on('click',()=>{
+    const m=$('modal');focusId='';
+    m.innerHTML='<section class="copy"><div class="between"><h3>附近的 '+items.length+' 个地点</h3>'+btn('关闭',"$('modal').close()")+'</div>'+items.map(a=>'<button class="line wide locationTitle" onclick="detail(\''+a.id+'\')">'+a.name+'<small>'+a.walk+' · '+summary(a.id)+'</small></button>').join('')+btn('放大这片区域',"$('modal').close();atlas.setView(coords['"+first.id+"'], Math.min(18,atlas.getZoom()+2))",'dark')+'</section>';
+    m.showModal();m.scrollTop=0
+   })
+  }
+ }
+ view.on('zoomend',pins);pins();
  }catch{leaflet=null;if(box.isConnected){box.hidden=true;$('mapstatus').textContent='地图暂时不可用，请点击下方地点查看详情和导航。'}}
 }
 function tasks(){let n=state.checks.filter(Boolean).length;return head('Before we go','行前与旅途清单',n+' / '+D.todos.length)+'<div class="thin"><div style="width:'+n/D.todos.length*100+'%"></div></div>'+[...new Set(D.todos.map(t=>t.group))].map(g=>'<section class="sheet"><h3>'+g+'</h3>'+D.todos.map((t,i)=>t.group!==g?'':'<label class="line"><input type="checkbox" '+(state.checks[i]?'checked':'')+' onchange="state.checks['+i+']=this.checked;save();render()"><span>'+t.title+'<br><small>'+t.note+'</small></span></label>').join('')+'</section>').join('')+head('Useful links','交通与备份')+'<div class="tools">'+link('伦敦交通','https://tfl.gov.uk/plan-a-journey/')+link('航班查询','https://www.heathrow.com/')+link('铁路','https://www.nationalrail.co.uk/')+'</div><p>仅你可以查看清单和账本。备份包含私人信息，请妥善保管。</p>'+btn('导出备份',"download('Journal.json',{state})")}
@@ -129,7 +150,7 @@ function receive(id,v){
   f.last=v;cache();
  }catch{f.apply(old);message('有一条记录格式异常，已忽略');return}
  if(!loaded)return;if($('modal').open&&focusId)refreshPanel(focusId);
- const active=document.activeElement;
+ if(page===6&&mapMode==='city'&&id.startsWith('notes'))return;const active=document.activeElement;
  if(active?.matches('textarea,input,select')){
   active.addEventListener('blur',()=>setTimeout(()=>{if(!document.activeElement.matches('textarea,input,select'))render()},160),{once:true});
  }else render();
