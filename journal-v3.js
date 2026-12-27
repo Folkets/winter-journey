@@ -76,7 +76,7 @@ async function leave(ready=false){
    const m=$('modal');m.innerHTML='<div class="copy"><h3>退出旅人 '+(user?'B':'A')+'？</h3><p>本机缓存将清除，云端记录会保留。再次进入需要原邀请链接。</p><div class="tools">'+btn('取消',"$('modal').close()")+btn('确认退出','leave(true)','dark')+'</div></div>';m.showModal();return
  }
  subscriptions.forEach(fn=>fn());
- if(localStorage.getItem('winter.ticket')===sessionStorage.getItem('winter.tab'))localStorage.removeItem('winter.ticket');sessionStorage.removeItem('winter.tab');localStorage.removeItem(key);localStorage.removeItem(pendingKey);
+ localStorage.removeItem('wj.seat.'+user);localStorage.removeItem(key);localStorage.removeItem(pendingKey);
  try{if(device)await device.delete();if(auth)await auth.signOut()}finally{location.replace(location.pathname+"?signedout")}
 }
 function script(url){return new Promise((ok,bad)=>{const el=document.createElement('script');el.onload=ok;el.onerror=bad;el.src=url;document.head.append(el)})}
