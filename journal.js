@@ -29,6 +29,7 @@ function tasks(){let n=state.checks.filter(Boolean).length;return head('Before w
 function money(){return head('Travel ledger','旅行预算')+'<p>仅旅人 A 可见。按币种分别记账。</p><div class="sheet">'+coins.map((c,i)=>{let sum=state.cash.filter(x=>x.currency===c).reduce((s,x)=>s+x.amount,0),v=state.limits[i];return '<div class="line"><span class="grow"><strong>'+c+' '+sum.toFixed(2)+'</strong><small>'+(v===null?'尚未设置总预算':'余额 '+(v-sum).toFixed(2))+'</small></span><input style="width:46%" type="number" min="0" step=".01" aria-label="'+c+'预算" placeholder="设置总预算" value="'+(v??'')+'" onchange="if(this.validity.valid){state.limits['+i+']=this.value===\'\'?null:+this.value;save();render()}"></div>'}).join('')+'</div><form class="tools" onsubmit="event.preventDefault();state.cash.push({name:this.querySelector(\'[name=item]\').value,amount:+this.cost.value,currency:this.coin.value});save();render()"><input name="item" required placeholder="支出项目"><input name="cost" type="number" required min=".01" step=".01" placeholder="金额"><select name="coin">'+coins.map(c=>'<option>'+c+'</option>').join('')+'</select><button class="dark">记一笔</button></form>'+state.cash.map((x,i)=>'<div class="line"><span class="grow">'+E(x.name)+'</span>'+x.currency+' '+x.amount.toFixed(2)+btn('删除','state.cash.splice('+i+',1);save();render()')+'</div>').join('')}
 function download(n,x){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(x)],{type:'application/json'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 const message=t=>$('sync').textContent=t, pendingKey=key+'.pending',fields=new Map(),dirty=new Map(JSON.parse(localStorage.getItem(pendingKey)||'[]'));
+let localOnly=false;
 let db,auth,device,online=false,subscriptions=[],writing=false,timeout,loaded=false,reference;
 function bind(id,read,apply,allowed=true){fields.set(id,{read,apply,allowed,last:JSON.stringify(read())})}
 for(let i=0;i<2;i++)bind('likes'+i,()=>state.likes[i],x=>state.likes[i]=x,i===user);
@@ -40,7 +41,7 @@ function save(){
   const next=JSON.stringify(f.read());
   if(f.allowed&&next!==f.last){dirty.set(id,next);f.last=next}
  }
- persist();message('正在保存 · '+dirty.size+' 项');clearTimeout(timeout);timeout=setTimeout(flush,400)
+ persist();if(localOnly){message('仅本机保存 · 尚未同步');return}message('正在保存 · '+dirty.size+' 项');clearTimeout(timeout);timeout=setTimeout(flush,400)
 }
 function receive(id,v){
  const f=fields.get(id);if(!f||dirty.has(id)||v===f.last)return;
@@ -74,13 +75,17 @@ async function leave(){
  if(!confirm('退出并清除此浏览器内的旅行记录？下次请用原邀请链接打开。'))return;
  subscriptions.forEach(fn=>fn());
  localStorage.removeItem('winter.ticket');localStorage.removeItem(key);localStorage.removeItem(pendingKey);
- try{await device.delete();await auth.signOut()}finally{location.replace(location.pathname)}
+ try{if(device)await device.delete();if(auth)await auth.signOut()}finally{location.replace(location.pathname)}
 }
 function script(url){return new Promise((ok,bad)=>{const el=document.createElement('script');el.onload=ok;el.onerror=bad;el.src=url;document.head.append(el)})}
 async function start(){
  const gate=document.querySelector('#gate p');
  try{
  const config=await (await fetch('firebase.json',{cache:'no-store'})).json();
+ if(config.mode==='local'){
+  localOnly=loaded=true;document.body.classList.remove('locked');$('gate').remove();render();
+  message('仅本机保存 · 尚未同步');return
+ }
  for(const part of ['app','auth','firestore'])await script('https://www.gstatic.com/firebasejs/10.14.1/firebase-'+part+'-compat.js');
  const app=firebase.initializeApp(config,'winter'+user);
  auth=app.auth();db=app.firestore();
