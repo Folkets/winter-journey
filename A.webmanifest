@@ -1,0 +1,1 @@
+{"name": "冬日英伦 · A", "short_name": "冬日英伦 A", "display": "standalone", "scope": "./", "start_url": "./index.html?seat=A", "id": "./index.html?seat=A", "theme_color": "#153e35", "background_color": "#faf8f2", "icons": [{"src": "icon192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon512.png", "sizes": "512x512", "type": "image/png"}]}
