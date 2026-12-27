@@ -70,12 +70,14 @@ async function flush(){
   message('● 已同步')
  }catch{message('未同步 · 已保留本机修改，请联网后刷新')}finally{writing=false}
 }
-async function leave(){
+async function leave(ready=false){
  if(dirty.size)return alert('还有更改未同步，请稍后再退出。');
- if(!confirm('退出并清除此浏览器内的旅行记录？下次请用原邀请链接打开。'))return;
+ if(!ready){
+   const m=$('modal');m.innerHTML='<div class="copy"><h3>退出旅人 '+(user?'B':'A')+'？</h3><p>本机缓存将清除，云端记录会保留。再次进入需要原邀请链接。</p><div class="tools">'+btn('取消',"$('modal').close()")+btn('确认退出','leave(true)','dark')+'</div></div>';m.showModal();return
+ }
  subscriptions.forEach(fn=>fn());
- localStorage.removeItem('winter.ticket');localStorage.removeItem(key);localStorage.removeItem(pendingKey);
- try{if(device)await device.delete();if(auth)await auth.signOut()}finally{location.replace(location.pathname)}
+ if(localStorage.getItem('winter.ticket')===sessionStorage.getItem('winter.tab'))localStorage.removeItem('winter.ticket');sessionStorage.removeItem('winter.tab');localStorage.removeItem(key);localStorage.removeItem(pendingKey);
+ try{if(device)await device.delete();if(auth)await auth.signOut()}finally{location.replace(location.pathname+"?signedout")}
 }
 function script(url){return new Promise((ok,bad)=>{const el=document.createElement('script');el.onload=ok;el.onerror=bad;el.src=url;document.head.append(el)})}
 async function start(){
