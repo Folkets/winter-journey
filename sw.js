@@ -1,4 +1,4 @@
-const version='wj-shell-v8-1',assets=['index.html','open-v8.js','journal-v8.js','scenes/bridge.webp','jan0.txt','jan1.txt','icon192.png','icon512.png','A.webmanifest','B.webmanifest'];
+const version='wj-shell-v9-1',assets=['index.html','open-v9.js','journal-v9.js','scenes/bridge.webp','days0.txt','days1.txt','icon192.png','icon512.png','A.webmanifest','B.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('wj-shell-')&&k!==version).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
